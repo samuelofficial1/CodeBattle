@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBattle 2027 | Think. Code. Compete. Conquer.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090e1c;
+      --surface: rgba(26, 31, 46, 0.7);
+      --surface-solid: #161b2a;
+      --field: #090e1c;
+      --border: rgba(255, 255, 255, 0.08);
+      --line: rgba(73, 68, 84, 0.4);
+      --text: #dee2f6;
+      --muted: #cbc3d7;
+      --subtle: #958ea0;
+      --purple: #d0bcff;
+      --blue: #b4c5ff;
+      --orange: #ffb869;
+      --accent-a: #a078ff;
+      --accent-b: #0053db;
+      --red: #ffb4ab;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Geist", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .sora { font-family: "Sora", sans-serif; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 24px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      letter-spacing: 0.14px; cursor: pointer; border: 1px solid transparent;
+      color: var(--text); transition: transform .15s ease, opacity .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-grad { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
+    .btn-ghost { background: #252a39; border-color: var(--line); }
+    .btn[aria-disabled="true"], .btn:disabled {
+      opacity: .45; cursor: not-allowed; pointer-events: none;
+    }
+
+    /* Glass cards */
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 12px;
+    }
+
+    /* Header */
+    header.top {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(26, 31, 46, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(73, 68, 84, 0.2);
+    }
+    .top-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      color: #23005c; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 13px;
+    }
+    .brand-name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.5px; }
+    nav.links { display: flex; gap: 24px; }
+    nav.links a { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0.14px; }
+    nav.links a:first-child { color: var(--purple); font-weight: 700; }
+    nav.links a:hover { color: var(--purple); }
+    .menu-btn { display: none; background: none; border: 0; color: var(--text); font-size: 22px; cursor: pointer; }
+
+    /* Hero */
+    .hero { position: relative; padding: 96px 0 128px; overflow: hidden; }
+    .glow { position: absolute; border-radius: 9999px; pointer-events: none; }
+    .glow-1 { width: 384px; height: 384px; left: -160px; top: -160px; background: rgba(160,120,255,.15); filter: blur(120px); }
+    .glow-2 { width: 500px; height: 500px; right: -160px; top: 266px; background: rgba(0,83,219,.15); filter: blur(140px); }
+    .hero-grid {
+      position: relative; display: grid; grid-template-columns: repeat(12, minmax(0,1fr));
+      gap: 48px; align-items: center;
+    }
+    .hero-copy { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 24px; }
+    .hero-visual { grid-column: 8 / span 5; position: relative; }
+    .pill {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 9999px;
+      background: rgba(160,120,255,.15); border: 1px solid rgba(208,188,255,.3);
+      color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--purple); }
+    .pill .sep { color: var(--subtle); }
+    h1.hero-title { font-family: "Sora", sans-serif; font-weight: 700; font-size: 56px; line-height: 64px; letter-spacing: -1.4px; }
+    .lead { max-width: 672px; color: var(--muted); font-size: 16px; line-height: 24px; }
+    .hero-note {
+      border-left: 2px solid var(--accent-a); padding-left: 18px;
+      color: var(--blue); font-size: 14px; line-height: 20px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding-top: 16px; color: var(--muted); font-size: 12px; letter-spacing: .24px; font-weight: 500; }
+    .trust-row .sep { color: var(--line); }
+
+    .terminal-wrap { position: relative; }
+    .term-glow {
+      position: absolute; inset: -16px -16px -16px -16px; border-radius: 16px; filter: blur(40px);
+      background: linear-gradient(38deg, rgba(160,120,255,.25) 0%, rgba(0,83,219,.2) 50%, rgba(0,83,219,0) 100%);
+    }
+    .terminal {
+      position: relative; background: var(--bg);
+      border: 1px solid rgba(73,68,84,.5); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
+    }
+    .term-head {
+      background: var(--surface-solid); border-bottom: 1px solid rgba(73,68,84,.3);
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+    }
+    .term-dots { display: flex; gap: 8px; }
+    .term-dots span { width: 12px; height: 12px; border-radius: 9999px; display: block; }
+    .term-file { color: var(--muted); font-size: 13px; font-family: "JetBrains Mono", monospace; }
+    .term-tag {
+      background: rgba(160,120,255,.2); color: var(--purple); border-radius: 9999px;
+      padding: 2px 8px; font-size: 12px; font-weight: 500;
+    }
+    .term-body { padding: 24px; font-family: "JetBrains Mono", monospace; font-size: 13px; line-height: 21px; }
+    .term-body .ln { display: flex; gap: 16px; }
+    .term-body .n { color: var(--subtle); min-width: 18px; }
+    .k { color: var(--purple); } .c { color: var(--orange); } .v { color: var(--blue); } .t { color: var(--text); } .m { color: var(--muted); }
+    .term-foot {
+      border-top: 1px solid rgba(73,68,84,.2); padding-top: 17px; margin-top: 12px;
+      display: flex; justify-content: space-between; color: var(--muted); font-size: 13px;
+    }
+    .float {
+      position: absolute; padding: 7px 13px; border-radius: 8px;
+      background: rgba(26,31,46,.7); border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(14px); font-family: "JetBrains Mono", monospace; font-size: 13px;
+    }
+    .float-a { left: -24px; top: -24px; color: var(--purple); }
+    .float-b { right: -16px; bottom: -20px; color: var(--blue); }
+
+    /* Sections */
+    section.band { border-top: 1px solid rgba(73,68,84,.2); border-bottom: 1px solid rgba(73,68,84,.2); background: rgba(22,27,42,.5); }
+    section.pad { padding: 96px 0; }
+    .sec-head { max-width: 672px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .h2 { font-family: "Sora", sans-serif; font-weight: 700; font-size: 40px; line-height: 48px; letter-spacing: -0.6px; }
+    .sub { color: var(--muted); font-size: 16px; line-height: 24px; }
+    .eyebrow { color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: .24px; text-transform: uppercase; }
+
+    /* Prizes */
+    .prize-banner {
+      max-width: 768px; margin: 0 auto; border-radius: 12px; padding: 1px;
+      background: linear-gradient(90deg, #a078ff, #0053db, #a078ff);
+    }
+    .prize-banner-inner {
+      background: #090e1c; border-radius: 12px; padding: 20px 24px; text-align: center;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 12px;
+    }
+    .prize-banner-inner .label { font-family: "Sora", sans-serif; font-weight: 600; font-size: 28px; letter-spacing: .7px; }
+    .prize-banner-inner .amount { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; color: var(--purple); }
+    .prize-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; width: 100%; }
+    .prize { padding: 25px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .prize .medal { font-size: 30px; line-height: 36px; }
+    .prize h3 { font-weight: 600; font-size: 18px; line-height: 26px; padding-top: 12px; }
+    .prize .amt { font-family: "Sora", sans-serif; font-weight: 600; font-size: 28px; color: var(--purple); }
+    .prize .note {
+      margin-top: 24px; padding-top: 17px; border-top: 1px solid rgba(73,68,84,.2);
+      color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+    .closing-line { text-align: center; color: var(--muted); font-size: 14px; }
+
+    /* Event description */
+    .event {
+      display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 48px; align-items: start;
+    }
+    .event-left { grid-column: 1 / span 5; display: flex; flex-direction: column; gap: 24px; }
+    .event-right { grid-column: 6 / span 7; display: flex; flex-direction: column; gap: 24px; }
+    .event-left p.body { color: var(--muted); font-size: 16px; line-height: 24px; }
+    .event-tag { color: var(--purple); font-weight: 600; font-size: 18px; line-height: 26px; padding-top: 8px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+    .feat { padding: 25px; display: flex; flex-direction: column; gap: 12px; }
+    .feat .ic { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .feat h4 { font-weight: 600; font-size: 18px; line-height: 26px; }
+    .feat p { color: var(--muted); font-size: 14px; line-height: 20px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; width: 100%; }
+    .stat { padding: 25px; display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center; }
+    .stat .num { font-family: "Sora", sans-serif; font-weight: 700; font-size: 56px; line-height: 64px; letter-spacing: -1.1px; color: var(--purple); }
+    .stat .num.blue { color: var(--blue); }
+    .stat .num.orange { color: var(--orange); }
+    .stat .lbl { font-weight: 600; font-size: 18px; line-height: 26px; }
+
+    /* Registration form */
+    .reg-wrap { max-width: 896px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px; }
+    .reg-head { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+    .form-card { padding: 33px; display: flex; flex-direction: column; gap: 24px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-weight: 500; font-size: 14px; letter-spacing: .14px; }
+    .field input {
+      background: var(--field); border: 1px solid var(--line); border-radius: 8px;
+      padding: 14px 17px; color: var(--text); font: 400 16px "Geist", sans-serif; outline: none;
+    }
+    .field input::placeholder { color: var(--subtle); }
+    .field input:focus { border-color: var(--accent-a); box-shadow: 0 0 0 3px rgba(160,120,255,.2); }
+    .form-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .form-foot .btn { width: 100%; max-width: 576px; }
+    .fine { color: var(--muted); font-size: 14px; line-height: 20px; text-align: center; max-width: 576px; }
+    .status { min-height: 20px; font-size: 14px; text-align: center; }
+    .status.ok { color: var(--blue); }
+    .status.err { color: var(--red); }
+
+    /* Payment */
+    .pay-wrap { max-width: 896px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 40px; }
+    .pay-card {
+      padding: 33px; display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 32px; align-items: center;
+    }
+    .pay-info { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 24px; }
+    .pill-sm {
+      align-self: flex-start; padding: 4px 12px; border-radius: 9999px;
+      background: rgba(160,120,255,.15); color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+    .pay-info h3 { font-family: "Sora", sans-serif; font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -.28px; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .price { font-family: "Sora", sans-serif; font-weight: 700; font-size: 56px; line-height: 64px; color: var(--purple); letter-spacing: -1.1px; }
+    .price-note { color: var(--muted); font-size: 14px; }
+    .checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .checks li { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+    .checks li::before { content: "✓"; color: var(--purple); font-weight: 700; }
+    .pay-side { grid-column: 8 / span 5; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .qr-box {
+      width: 160px; height: 160px; border-radius: 8px; border: 1px dashed rgba(208,188,255,.5);
+      background: #252a39; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+    .qr-box .qr-ic { font-size: 36px; }
+    .gw-tag {
+      width: 100%; text-align: center; background: #161b2a; border: 1px solid rgba(73,68,84,.3);
+      border-radius: 8px; padding: 11px 17px; color: var(--blue); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+    .pay-note { text-align: center; color: var(--muted); font-size: 12px; line-height: 19.5px; }
+    .pay-meta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .24px; }
+    .pay-meta .sep { color: var(--line); }
+    .pay-locked-msg { color: var(--subtle); font-size: 13px; text-align: center; }
+
+    /* Reviews */
+    .reviews-wrap { max-width: 1280px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px; align-items: center; }
+    .reviews { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; width: 100%; padding-top: 8px; }
+    .review { padding: 25px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .stars { color: var(--orange); font-size: 16px; letter-spacing: 3px; }
+    .quote { color: var(--text); font-size: 16px; line-height: 24px; }
+    .who { border-top: 1px solid rgba(73,68,84,.2); padding-top: 17px; display: flex; flex-direction: column; gap: 4px; }
+    .who .name { font-weight: 600; font-size: 18px; line-height: 26px; }
+    .who .college { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .24px; }
+    .reviews-foot { color: var(--muted); font-size: 14px; text-align: center; }
+
+    /* FAQ */
+    .faq-wrap { max-width: 768px; margin: 0 auto; padding: 81px 24px 80px; display: flex; flex-direction: column; gap: 48px; }
+    .faq-list { display: flex; flex-direction: column; gap: 16px; }
+    details.faq { overflow: hidden; }
+    details.faq summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 16px 24px; font-weight: 600; font-size: 18px; line-height: 26px;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq .chev { color: var(--purple); font-size: 20px; transition: transform .2s ease; }
+    details.faq[open] .chev { transform: rotate(180deg); }
+    details.faq .ans { padding: 0 24px 16px; color: var(--muted); font-size: 14px; line-height: 20px; }
+
+    /* Footer */
+    footer { background: var(--bg); border-top: 1px solid rgba(73,68,84,.2); }
+    .foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 32px; padding: 40px 24px; }
+    .foot-col { display: flex; flex-direction: column; gap: 12px; }
+    .foot-col.a { grid-column: 1 / span 5; }
+    .foot-col.b { grid-column: 6 / span 3; }
+    .foot-col.c { grid-column: 9 / span 4; }
+    .foot-col h4 { font-weight: 600; font-size: 18px; line-height: 26px; }
+    .foot-title { font-family: "Sora", sans-serif; font-weight: 700; font-size: 22px; }
+    .foot-tag { color: var(--purple); font-size: 14px; font-weight: 500; }
+    .foot-desc { color: var(--muted); font-size: 14px; line-height: 20px; }
+    .foot-links { display: flex; flex-direction: column; gap: 8px; }
+    .foot-links a { color: var(--muted); font-size: 14px; }
+    .foot-links a:hover { color: var(--purple); }
+    .foot-contact { color: var(--muted); font-size: 14px; }
+    .foot-contact span { color: var(--purple); }
+    .socials { display: flex; gap: 16px; padding-top: 8px; }
+    .socials a { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: .14px; }
+    .socials a:hover { color: var(--purple); }
+    .copy {
+      border-top: 1px solid rgba(73,68,84,.2); padding: 25px 24px 40px; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .24px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .prize-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      nav.links { display: none; }
+      .menu-btn { display: block; }
+      .top-inner .btn { padding: 10px 14px; font-size: 13px; }
+    }
+    @media (max-width: 900px) {
+      .hero-copy, .hero-visual { grid-column: 1 / -1; }
+      h1.hero-title { font-size: 42px; line-height: 50px; letter-spacing: -1px; }
+      .event-left, .event-right { grid-column: 1 / -1; }
+      .pay-info, .pay-side { grid-column: 1 / -1; }
+      .reviews { grid-template-columns: 1fr; }
+      .foot-col.a, .foot-col.b, .foot-col.c { grid-column: 1 / -1; }
+      .h2 { font-size: 32px; line-height: 40px; }
+    }
+    @media (max-width: 560px) {
+      .container, .reg-wrap, .pay-wrap, .reviews-wrap, .faq-wrap { padding-left: 16px; padding-right: 16px; }
+      .prize-grid, .feat-grid, .form-grid, .stats { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .form-card, .pay-card, .reg-wrap { padding: 20px; }
+      .hero { padding: 64px 0 96px; }
+      h1.hero-title { font-size: 34px; line-height: 42px; }
+      .btn-grad.top-cta { display: none; }
+      .section-pad { padding: 64px 0; }
+      section.pad { padding: 64px 0; }
+      .price { font-size: 44px; line-height: 52px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1. STICKY TOP NAVIGATION -->
+<header class="top">
+  <div class="container top-inner">
+    <a href="#home" class="brand">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-name">CODEBATTLE 2027</span>
+    </a>
+    <nav class="links">
+      <a href="#home">Home</a>
+      <a href="#about">About Event</a>
+      <a href="#prizes">Prizes</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#register">Register</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faqs">FAQs</a>
+    </nav>
+    <a href="#register" class="btn btn-grad top-cta">Register Now – ₹199</a>
+    <button class="menu-btn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<main>
+  <!-- 2. HERO SECTION -->
+  <section class="hero" id="home">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="pill">
+          <span class="dot"></span>
+          <span>CODEBATTLE 2027</span>
+          <span class="sep">•</span>
+          <span>Think. Code. Compete. Conquer.</span>
+        </div>
+        <h1 class="hero-title sora">Ready to Prove Your<br>Coding Skills?</h1>
+        <p class="lead">Step into CodeBattle 2027, where logic meets competition! Challenge yourself, showcase your programming skills, and compete with fellow students in an exciting coding experience.</p>
+        <p class="hero-note">One platform. One registration. Zero confusion. Get ready to turn your coding knowledge into an unforgettable experience.</p>
+        <div class="cta-row">
+          <a href="#register" class="btn btn-grad">Register Now – ₹199 <span aria-hidden="true">→</span></a>
+          <a href="#about" class="btn btn-ghost">Explore Event</a>
+        </div>
+        <div class="trust-row">
+          <span>⚡ Simple Registration</span>
+          <span class="sep">|</span>
+          <span>🧩 Exciting Challenges</span>
+          <span class="sep">|</span>
+          <span>🏅 Recognition &amp; Rewards</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal-wrap">
+          <div class="term-glow"></div>
+          <div class="terminal">
+            <div class="term-head">
+              <div class="term-dots">
+                <span style="background:#ffb4ab"></span>
+                <span style="background:#ffb869"></span>
+                <span style="background:#b4c5ff"></span>
+              </div>
+              <div class="term-file">arena_2027.py</div>
+              <span class="term-tag">READY</span>
+            </div>
+            <div class="term-body">
+              <div class="ln"><span class="n">01</span><span><span class="k">class</span> <span class="c">CodeBattle2027</span><span class="t">:</span></span></div>
+              <div class="ln"><span class="n">02</span><span class="pl"><span class="k">def</span> <span class="v">__init__</span><span class="t">(self):</span></span></div>
+              <div class="ln"><span class="n">03</span><span class="pl2"><span class="m">self.motto = </span><span class="c">"Think. Code. Compete."</span></span></div>
+              <div class="ln"><span class="n">04</span><span class="pl2"><span class="m">self.prize_pool = </span><span class="v">100000</span></span></div>
+              <div class="ln"><span class="n">05</span><span class="pl2"><span class="m">self.entry_fee = </span><span class="v">199</span></span></div>
+              <div class="ln"><span class="n">06</span><span></span></div>
+              <div class="ln"><span class="n">07</span><span><span class="k">def</span> <span class="v">conquer</span><span class="t">(self, student):</span></span></div>
+              <div class="ln"><span class="n">08</span><span class="pl2"><span class="k">return</span><span class="t"> student.solve_challenges()</span></span></div>
+              <div class="term-foot">
+                <span>&gt; Status: <span style="color:var(--purple)">Registration Open</span></span>
+                <span style="color:var(--purple)">_</span>
+              </div>
+            </div>
+          </div>
+          <div class="float float-a">{ logic: true }</div>
+          <div class="float float-b">&lt;CodeBattle /&gt;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PRIZE & AWARDS SECTION -->
+  <section class="band pad" id="prizes">
+    <div class="container" style="display:flex;flex-direction:column;gap:40px;align-items:center;">
+      <div class="sec-head">
+        <h2 class="h2">Code Your Way to Recognition!</h2>
+        <p class="sub">Great skills deserve great recognition. Give your best, solve challenges, and compete for exciting prizes.</p>
+      </div>
+
+      <div class="prize-banner" style="width:100%;">
+        <div class="prize-banner-inner">
+          <span class="label">TOTAL AWARD PRICE :</span>
+          <span class="amount">₹1,00,000/-</span>
+        </div>
+      </div>
+
+      <div class="prize-grid">
+        <div class="glass prize">
+          <div>
+            <div class="medal">🥇</div>
+            <h3>First Prize</h3>
+            <div class="amt">₹50,000</div>
+          </div>
+          <div class="note">Champion Trophy &amp; Certificate</div>
+        </div>
+        <div class="glass prize">
+          <div>
+            <div class="medal">🥈</div>
+            <h3>Second Prize</h3>
+            <div class="amt" style="color:var(--blue)">₹30,000</div>
+          </div>
+          <div class="note">Runner-Up Medal &amp; Certificate</div>
+        </div>
+        <div class="glass prize">
+          <div>
+            <div class="medal">🥉</div>
+            <h3>Third Prize</h3>
+            <div class="amt" style="color:var(--orange)">₹20,000</div>
+          </div>
+          <div class="note">Second Runner-Up &amp; Certificate</div>
+        </div>
+        <div class="glass prize">
+          <div>
+            <div class="medal">🏆</div>
+            <h3>Special Recognition</h3>
+            <div class="amt" style="font-size:18px;line-height:26px;font-weight:600;">Certificates &amp; Awards</div>
+          </div>
+          <div class="note">Merit &amp; Participation Honors</div>
+        </div>
+      </div>
+
+      <p class="closing-line">It's not just about winning. It's about challenging yourself and celebrating what you can achieve.</p>
+    </div>
+  </section>
+
+  <!-- 4. EVENT DESCRIPTION SECTION -->
+  <section class="pad" id="about">
+    <div class="container event">
+      <div class="event-left">
+        <h2 class="h2">More Than Just a<br>Coding Competition.</h2>
+        <p class="body">CodeBattle 2027 brings together students who share a passion for programming, technology, and problem-solving. Whether you're a beginner or an experienced coder, this is your opportunity to test your knowledge, think creatively, and experience the excitement of competition.</p>
+        <p class="event-tag">Your Code. Your Skills. Your Battle.</p>
+      </div>
+      <div class="event-right">
+        <h3 class="sora" style="font-weight:600;font-size:22px;line-height:28px;">What Makes CodeBattle Special?</h3>
+        <div class="feat-grid">
+          <div class="glass feat">
+            <div class="ic">🧠</div>
+            <h4>Challenge Yourself</h4>
+            <p>Test your programming and logical thinking skills.</p>
+          </div>
+          <div class="glass feat">
+            <div class="ic">💡</div>
+            <h4>Showcase Your Skills</h4>
+            <p>Demonstrate your coding knowledge through challenges.</p>
+          </div>
+          <div class="glass feat">
+            <div class="ic">⚔️</div>
+            <h4>Compete &amp; Learn</h4>
+            <p>Experience a competitive environment with fellow students.</p>
+          </div>
+          <div class="glass feat">
+            <div class="ic">🎖️</div>
+            <h4>Get Recognized</h4>
+            <p>Celebrate your performance and achievements.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ACHIEVEMENT SECTION -->
+  <section class="band pad" id="achievements">
+    <div class="container" style="display:flex;flex-direction:column;gap:40px;align-items:center;">
+      <div class="sec-head">
+        <h2 class="h2">Every Milestone Tells a Story.</h2>
+        <p class="sub">Bringing students together through technology, creativity, and competition.</p>
+      </div>
+      <div class="stats">
+        <div class="glass stat"><div class="num">1000+</div><div class="lbl">Student Participants</div></div>
+        <div class="glass stat"><div class="num blue">60+</div><div class="lbl">Teams / Participants</div></div>
+        <div class="glass stat"><div class="num">80+</div><div class="lbl">Challenges Completed</div></div>
+        <div class="glass stat"><div class="num orange">2026</div><div class="lbl">Event Edition</div></div>
+      </div>
+      <p class="fine" style="max-width:none;">Every participant brings a new idea. Every challenge creates a new opportunity.</p>
+    </div>
+  </section>
+
+  <!-- 6. REGISTRATION FORM SECTION -->
+  <section id="register">
+    <div class="reg-wrap">
+      <div class="reg-head">
+        <h2 class="h2">Your Coding Journey Starts Here!</h2>
+        <p class="sub">Ready to enter the battle? Fill in a few details and take your first step towards CodeBattle 2027.</p>
+      </div>
+
+      <form class="glass form-card" id="regForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input id="name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email" placeholder="you@college.edu" autocomplete="email" required>
+          </div>
+          <div class="field full">
+            <label for="phone">Mobile Number</label>
+            <input id="phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button type="submit" class="btn btn-grad" id="submitBtn">Continue to Payment →</button>
+          <p class="status" id="formStatus" role="status"></p>
+          <p class="fine">Make sure your details are correct before submitting. We'll use your registered contact information for event-related updates.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 7. REGISTRATION PAYMENT SECTION -->
+  <section class="band pad" id="payment">
+    <div class="pay-wrap">
+      <div class="sec-head">
+        <h2 class="h2">Secure Your Spot in the Battle!</h2>
+        <p class="sub">Your opportunity to compete starts with a simple registration.</p>
+      </div>
+
+      <div class="glass pay-card">
+        <div class="pay-info">
+          <span class="pill-sm">OFFICIAL PASS</span>
+          <h3>CodeBattle 2027 Registration</h3>
+          <div class="price-row">
+            <span class="price">₹199</span>
+            <span class="price-note">One-time Registration Fee</span>
+          </div>
+          <ul class="checks">
+            <li>Access to the coding competition</li>
+            <li>Event-related registration updates</li>
+            <li>Opportunity for prizes and recognition</li>
+          </ul>
+          <a href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener noreferrer"
+             class="btn btn-grad" id="payBtn" aria-disabled="true">Pay ₹199 &amp; Register Now</a>
+          <p class="pay-locked-msg" id="payHint">Submit your details above to unlock payment.</p>
+          <div class="pay-meta">
+            <span>Secure Payment</span><span class="sep">|</span>
+            <span>Registration Confirmation</span><span class="sep">|</span>
+            <span>Event Updates</span>
+          </div>
+        </div>
+
+        <div class="pay-side">
+          <div class="qr-box">
+            <div class="qr-ic">▦</div>
+            <div>UPI / QR Code</div>
+          </div>
+          <div class="gw-tag">Payment Gateway Integration</div>
+          <p class="pay-note">Complete the payment and wait for successful verification. Your registration confirmation will be shared through your registered contact details.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. REVIEWS / FEEDBACK SECTION -->
+  <section id="reviews">
+    <div class="reviews-wrap">
+      <div class="sec-head">
+        <h2 class="h2">What Participants Say About<br>CodeBattle 2026</h2>
+        <p class="sub">Real experiences. Real feedback. Real learning.</p>
+      </div>
+
+      <div class="reviews">
+        <div class="glass review">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="quote" style="margin-top:16px;">"I got an opportunity to test my programming knowledge and experience a competitive coding environment."</p>
+          </div>
+          <div class="who">
+            <span class="name">Parishith</span>
+            <span class="college">Sri Eshwar College of Engineering - CSE Cybersecurity Department</span>
+          </div>
+        </div>
+        <div class="glass review">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="quote" style="margin-top:16px;">"The registration process was simple, and the event experience was well organized."</p>
+          </div>
+          <div class="who">
+            <span class="name">Sabarish</span>
+            <span class="college">Sri Eshwar College of Engineering - CSE Cybersecurity Department</span>
+          </div>
+        </div>
+        <div class="glass review">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="quote" style="margin-top:16px;">"CodeBattle gave me a platform to challenge myself, learn, and connect with fellow coding enthusiasts."</p>
+          </div>
+          <div class="who">
+            <span class="name">Rujithra</span>
+            <span class="college">Sri Eshwar College of Engineering - CSE Cybersecurity Department</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="reviews-foot">Every participant has a story worth sharing.</p>
+    </div>
+  </section>
+
+  <!-- 9. FAQ SECTION -->
+  <section class="band" id="faqs">
+    <div class="faq-wrap">
+      <div class="sec-head">
+        <h2 class="h2">Frequently Asked Questions</h2>
+        <p class="sub">Got questions? We've got answers.</p>
+      </div>
+      <div class="faq-list">
+        <details class="glass faq">
+          <summary>Q1: What is CodeBattle 2027? <span class="chev">▾</span></summary>
+          <div class="ans">CodeBattle is a student coding competition that tests programming and logical thinking through challenges.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q2: Who can participate? <span class="chev">▾</span></summary>
+          <div class="ans">Students who are passionate about programming and problem-solving, from beginners to experienced coders.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q3: What is the registration fee? <span class="chev">▾</span></summary>
+          <div class="ans">The one-time registration fee is ₹199.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q4: How can I register? <span class="chev">▾</span></summary>
+          <div class="ans">Fill in your name, email and mobile number in the registration form above, then complete the payment in the payment section.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q5: Which programming languages are supported? <span class="chev">▾</span></summary>
+          <div class="ans">Details on supported languages will be shared by the organizers.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q6: How will I receive registration confirmation? <span class="chev">▾</span></summary>
+          <div class="ans">Confirmation will be shared through your registered contact details after successful payment verification.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q7: Will participants receive certificates? <span class="chev">▴</span></summary>
+          <div class="ans">Certificate eligibility and distribution details will be communicated by the organizers.</div>
+        </details>
+        <details class="glass faq">
+          <summary>Q8: Whom should I contact for registration problems? <span class="chev">▾</span></summary>
+          <div class="ans">Email sece@sece.ac.in or call +91 73736 17171.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col a">
+        <div class="foot-title">CODEBATTLE 2027</div>
+        <div class="foot-tag">Think. Code. Compete. Conquer.</div>
+        <p class="foot-desc">More than a competition, CodeBattle is an opportunity for students to challenge themselves, showcase their skills, and celebrate their passion for technology.</p>
+      </div>
+      <div class="foot-col b">
+        <h4>Quick Links</h4>
+        <div class="foot-links">
+          <a href="#home">Home</a>
+          <a href="#about">About Event</a>
+          <a href="#prizes">Prizes</a>
+          <a href="#achievements">Achievements</a>
+          <a href="#register">Register</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#faqs">FAQs</a>
+        </div>
+      </div>
+      <div class="foot-col c">
+        <h4>Contact Information</h4>
+        <p class="foot-contact">Email: <span>sece@sece.ac.in</span> | Phone: <span>+91 73736 17171</span></p>
+        <div class="socials">
+          <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
+          <a href="#">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="copy">© 2027 CodeBattle. All Rights Reserved. Designed for Students. Driven by Code. @sece</div>
+  </div>
+</footer>
+
+<script>
+  // Apps Script Web App URL (deployed as: Execute as Me, Anyone has access)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxkH16fFYuJMHF2Gl-LuEKn-eId_cGrLSuiu5eANPyH8NdGWunXRew0RAV2AIAlGufRg/exec";
+
+  const form = document.getElementById("regForm");
+  const nameInput = document.getElementById("name");
+  const emailInput = document.getElementById("email");
+  const phoneInput = document.getElementById("phone");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusEl = document.getElementById("formStatus");
+  const payBtn = document.getElementById("payBtn");
+  const payHint = document.getElementById("payHint");
+
+  function setStatus(message, type) {
+    statusEl.textContent = message;
+    statusEl.className = "status " + (type || "");
+  }
+
+  function showSuccess() {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Continue to Payment →";
+    setStatus("Details saved! Complete your payment below to confirm your spot.", "ok");
+    payBtn.removeAttribute("aria-disabled");
+    payHint.textContent = "You're all set. Continue to secure payment below.";
+    document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function showError() {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Continue to Payment →";
+    setStatus("Something went wrong while saving your details. Please try again.", "err");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const phone = phoneInput.value.trim();
+
+    if (!name || !email || !phone) {
+      setStatus("Please fill in your name, email and mobile number.", "err");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving...";
+    setStatus("", "");
+
+    const url = SCRIPT_URL + "?" + new URLSearchParams({ name: name, email: email, phone: phone });
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => showSuccess())
+      .catch(() => showError());
+  });
+
+  // Block payment until the registration is saved
+  payBtn.addEventListener("click", function (e) {
+    if (payBtn.getAttribute("aria-disabled") === "true") {
+      e.preventDefault();
+      setStatus("Please submit your details first.", "err");
+    }
+  });
+</script>
+</body>
+</html>
